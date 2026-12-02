@@ -4,6 +4,7 @@ from dhis2_etl.services.adx.data_values import (
     get_location_family_number_dv,
     get_location_contribution_sum_dv,
     get_hf_claim_number_dv,
+    get_hf_claim_amount_dvs,
     get_hf_claim_services_valuated_dv,
     get_hf_claim_service_asked_dv,
     get_hf_claim_item_number_dv,
@@ -47,4 +48,16 @@ def get_claim_hf_group(period):
             get_hf_claim_service_asked_dv(period),
             get_hf_claim_service_number_icd_dv(period),
         ],
+    )
+
+
+def get_claim_invoice_group():
+    claim_status = get_claim_status_categories()
+    return ADXMappingGroupDefinition(
+        comment="Invoice amounts by claim date",
+        data_set="CLAIM_INVOICE_AMOUNTS",
+        org_unit_type=HealthFacility,
+        to_org_unit_code_func=lambda hf: clean_code(hf.uuid),
+        aggregations=[claim_status],
+        data_values=get_hf_claim_amount_dvs(claim_status),
     )

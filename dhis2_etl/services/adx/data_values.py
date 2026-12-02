@@ -110,6 +110,44 @@ def get_hf_claim_number_dv(period):
     )
 
 
+def get_hf_claim_amount_dvs(claim_status):
+    def filter_claim_date(qs, period):
+        return qs.filter(
+            date_claimed__gte=period.from_date.date(),
+            date_claimed__lt=period.to_date.date(),
+        )
+
+    return [
+        ADXMappingDataValueDefinition(
+            data_element="SUM_CLAIM_ASKED",
+            period_filter_func=filter_claim_date,
+            dataset_from_orgunit_func=lambda hf: hf.claim_set.filter(
+                *Claim.filter_validity(),
+                claimed__isnull=False,
+                status__in=(
+                    Claim.STATUS_ENTERED,
+                    Claim.STATUS_CHECKED,
+                    Claim.STATUS_PROCESSED,
+                    Claim.STATUS_VALUATED,
+                    Claim.STATUS_REJECTED,
+                ),
+            ),
+            aggregation_func=Sum("claimed"),
+            categories=[claim_status],
+        ),
+        ADXMappingDataValueDefinition(
+            data_element="SUM_CLAIM_VALUATED",
+            period_filter_func=filter_claim_date,
+            dataset_from_orgunit_func=lambda hf: hf.claim_set.filter(
+                *Claim.filter_validity(),
+                status=Claim.STATUS_VALUATED, valuated__isnull=False
+            ),
+            aggregation_func=Sum("valuated"),
+            categories=[claim_status],
+        ),
+    ]
+
+
 def get_hf_claim_item_number_dv(period):
     return ADXMappingDataValueDefinition(
         data_element="NB_CLAIM_ITEM",

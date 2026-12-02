@@ -119,6 +119,20 @@ or can be done step by step are described below
     this code will push data for Jan 23
 
    
+### Claim invoice amounts
+
+The `CLAIM_INVOICE_AMOUNTS` dataset groups current claims by the reporting
+facility, current claim status and month of `date_claimed`.
+
+- `SUM_CLAIM_ASKED` sums `Claim.claimed`, which includes services and medicines.
+  Use the `REJECTED` status for the amount requested on rejected claims.
+- `SUM_CLAIM_VALUATED` sums `Claim.valuated` for valuated claims (`APPROVED` in
+  ADX). It tracks the final valuation of claims recorded in the reporting
+  period. This can change as those claims are processed.
+
+Each claim contributes at most once per total. Missing amounts are omitted.
+Refresh the ADX metadata before sending the new dataset.
+
 ## Scheduled job
 
 in django admin create a job with id `dhis2_adx_monthly_sync`
